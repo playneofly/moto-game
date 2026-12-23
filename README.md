@@ -1,18 +1,28 @@
-# MOTO
+# MOTO — Neon Stunt Racing
 
-A mobile-first motorcycle arcade game built with HTML, CSS and Canvas.
+A mobile-first, single-file HTML5 Canvas stunt-riding game. The playable game is self-contained in `index.html`: no build step, external assets, CDN libraries, backend, or database are required.
 
-## Run locally
-Open `index.html` in a modern browser. No build step or database is required.
+## Run
 
-## Deploy
-Connect this repository to Cloudflare Pages:
+Open `index.html` in a modern mobile or desktop browser, or deploy the repository with Cloudflare Pages:
+
 - Framework preset: **None**
 - Build command: leave empty
 - Build output directory: `/`
 
-Progress and personal best are stored locally in the browser with `localStorage`.
-
 ## Controls
-- Touch and hold the left/right controls to rotate the bike.
-- Keyboard: arrow keys or A / D.
+
+- Touch and hold anywhere on the game canvas to accelerate.
+- While airborne, keep holding to rotate; release to stabilize for landing.
+- Keyboard: **Space** or **Arrow Up**.
+- Garage and theme controls are available from the ready screen.
+
+## Game systems
+
+- Fixed-timestep physics with wheel/track collision handling and crash recovery.
+- Procedurally generated track modules, gaps, loops, gems, spikes, and saw hazards.
+- 12 unlockable vehicles and 10 color themes.
+- Local progress, best score, gems, and unlocks saved in browser `localStorage`.
+- Procedural sound effects and optional synthesized background music.
+
+Progress is local to the browser/device. There are no accounts or server-side player records.
