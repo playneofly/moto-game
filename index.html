@@ -50,6 +50,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}.btn{display:block;
   <div class="metric" style="text-align:right"><small>GEMS</small><strong id="runGems">0</strong></div>
  </div>
  <div class="combo hidden" id="combo">x<span id="comboText">2</span></div>
+ <button class="iconBtn hidden" id="pauseBtn" style="position:absolute;right:16px;top:122px;pointer-events:auto">Ⅱ</button>
  <div class="hint" id="hint">TAP TO RIDE · HOLD ANYWHERE TO THROTTLE / BACKFLIP</div>
  <section class="panel" id="home">
   <div class="logo">MO<span>TO</span></div><div class="sub">NEON STUNT RACING</div>
@@ -143,7 +144,7 @@ function groundAt(x){let best=null;for(const s of segments){if(x<Math.min(s.a.x,
 function wheelWorld(i){let v=vehicle(),side=i?1:-1,ca=Math.cos(bike.angle),sa=Math.sin(bike.angle),localX=side*v.wheelBase/2,localY=18-bike.wheels[i].compression;return{x:bike.x+localX*ca-localY*sa,y:bike.y+localX*sa+localY*ca}}
 function headWorld(){let ca=Math.cos(bike.angle),sa=Math.sin(bike.angle);return{x:bike.x-4*ca+28*sa,y:bike.y-4*sa-28*ca}}
 function resetRun(){generateTrack();score=0;runGems=0;combo=1;comboTimer=0;runDistance=0;bike.x=80;bike.y=-34;bike.vx=0;bike.vy=0;bike.angle=0;bike.angularVelocity=0;bike.grounded=true;bike.timeSinceLastGround=0;bike.airRotation=0;bike.completedFlips=0;bike.rearGrounded=false;bike.frontGrounded=false;bike.wheels.forEach(w=>{w.compression=0;w.spin=0});camera.x=80-W*.26/.62;camera.y=-60;camera.zoom=.62;camera.shake=0;pressing=false;state='READY';setOverlay('home');updateUI()}
-function setOverlay(id){['home','garagePanel','themesPanel','pausePanel'].forEach(k=>$(k).classList.toggle('hidden',k!==id));activeModal=id==='garagePanel'?'garage':id==='themesPanel'?'themes':id==='home'||id==='pausePanel'?id:null}
+function setOverlay(id){['home','garagePanel','themesPanel','pausePanel'].forEach(k=>$(k).classList.toggle('hidden',k!==id));activeModal=id==='garagePanel'?'garage':id==='themesPanel'?'themes':id==='pausePanel'?'pause':null}
 function setState(s){state=s;let active=s==='PLAYING';$('hud').classList.toggle('hidden',!active);$('combo').classList.toggle('hidden',!active||combo<2);$('hint').classList.toggle('hidden',active||s==='CRASHED');if(s==='READY')$('hint').textContent='TAP TO RIDE · HOLD TO ACCELERATE / FLIP'}
 function updateUI(){$('gemsTop').textContent=save.gems;$('homeGems').textContent=save.gems;$('bestTop').textContent=save.best;$('homeBest').textContent=save.best;$('score').textContent=Math.floor(score);$('runGems').textContent=runGems;$('comboText').textContent=combo}
 function startRun(){if(state!=='READY')return;audio.resume();$('home').classList.add('hidden');setState('PLAYING');pressing=true}
@@ -158,8 +159,8 @@ function substep(dt){const v=vehicle(),oldGround=bike.grounded,oldVy=bike.vy;bik
    if(best.segment.isLoop&&Math.hypot(bike.vx,bike.vy)>500){let ac=Math.hypot(bike.vx,bike.vy)**2/(best.segment.loopRadius||180);bike.vx+=-n.x*ac*1.15*dt;bike.vy+=-n.y*ac*1.15*dt}
   }else bike.wheels[i].compression*=Math.exp(-18*dt);
  }
- bike.grounded=bike.rearGrounded||bike.frontGrounded||bike.timeSinceLastGround<.065;
- if(bike.grounded){bike.timeSinceLastGround=0;let contact=contacts[0]||groundAt(bike.x),slope=contact.angle||0;groundAngle=slope;
+ const touching=bike.rearGrounded||bike.frontGrounded;if(touching)bike.timeSinceLastGround=0;bike.grounded=touching||bike.timeSinceLastGround<.065;
+ if(bike.grounded){let contact=contacts[0]||groundAt(bike.x),slope=contact.angle||0;groundAngle=slope;
   if(pressing){let tx=Math.cos(slope),ty=Math.sin(slope),speed=bike.vx*tx+bike.vy*ty,accel=900;if(speed<v.maxSpeed){bike.vx+=tx*accel*dt;bike.vy+=ty*accel*dt}bike.angularVelocity-=1.8*dt;let rel=angleDiff(slope,bike.angle);if(rel<-.38)bike.angle=slope-.38}
   else bike.vx*=Math.pow(.996,dt*60);
   if(bike.rearGrounded&&bike.frontGrounded)bike.angle+=angleDiff(bike.angle,slope)*.22;
