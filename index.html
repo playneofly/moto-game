@@ -102,7 +102,14 @@ function buildGarage(){let host=$('bikeCards');host.innerHTML='';bikes.forEach((
 function buildThemes(){let host=$('themeCards');host.innerHTML='';themes.forEach((t,i)=>{let el=document.createElement('button');el.className='choice '+(save.theme===i?'selected':'');el.innerHTML='<b>'+t.name+'</b><span style="display:inline-block;width:38px;height:8px;border-radius:5px;background:'+t.track+'"></span>';el.onclick=()=>{save.theme=i;persist();buildThemes()};host.appendChild(el)})}
 $('box').onclick=()=>{if(save.gems<100)return;save.gems-=100;let locked=bikes.map((b,i)=>i).filter(i=>!save.unlocked.includes(i));if(!locked.length){save.gems+=50}else{let i=locked[Math.floor(Math.random()*locked.length)];save.unlocked.push(i);floatText(bike.x,bike.y,'UNLOCKED '+bikes[i][0],theme().gem)}persist();buildGarage();refresh();tone(700,.18,'triangle')};
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫':'♪';tone(440,.07)};
-function setPressing(value){isPressing=value;keys.gas=value;}\nfunction isUiTarget(target){return !!target.closest('button,a,input,select,textarea,.panel,.top,.hud,.combo,.pause,.pill')}\naddEventListener('pointerdown',e=>{if(state!=='play'||isUiTarget(e.target))return;e.preventDefault();setPressing(true)},{passive:false});\naddEventListener('pointerup',e=>{if(isPressing){e.preventDefault();setPressing(false)}},{passive:false});\naddEventListener('pointercancel',()=>setPressing(false));\naddEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(state==='play')setPressing(true)}if(e.code==='Escape'&&state==='play')$('pause').click()});\naddEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')setPressing(false)});\naddEventListener('blur',()=>setPressing(false));
+function setPressing(value){isPressing=value;keys.gas=value;}
+function isUiTarget(target){return !!target.closest('button,a,input,select,textarea,.panel,.top,.hud,.combo,.pause,.pill')}
+addEventListener('pointerdown',e=>{if(state!=='play'||isUiTarget(e.target))return;e.preventDefault();setPressing(true)},{passive:false});
+addEventListener('pointerup',e=>{if(isPressing){e.preventDefault();setPressing(false)}},{passive:false});
+addEventListener('pointercancel',()=>setPressing(false));
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(state==='play')setPressing(true)}if(e.code==='Escape'&&state==='play')$('pause').click()});
+addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')setPressing(false)});
+addEventListener('blur',()=>setPressing(false));
 refresh();resize();initTrack();bike.y=pointY(140)-28;draw();
 })();
 </script></body></html>
