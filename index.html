@@ -51,11 +51,11 @@ function extendTrack(){while(nextX<cam.x+W*2.4){let start=nextX,prev=segments[se
  segments=segments.filter(s=>s.x2>cam.x-500);gems=gems.filter(g=>!g.taken&&g.x>cam.x-200);hazards=hazards.filter(h=>h.x>cam.x-200);
 }
 const bike={x:140,y:0,vx:0,vy:0,a:0,av:0,ground:false,wheels:[{x:0,y:0},{x:0,y:0}],spin:0};
-function reset(){run=0;runGems=0;combo=1;comboTime=0;airAngle=0;flipCount=0;airTrick=false;boost=0;shake=0;particles=[];texts=[];missionProgress={flips:0,gems:0,distance:0,perfect:0};revived=false;seed=1923+Math.floor(Math.random()*99999);initTrack();bike.x=140;bike.y=pointY(140)-28;bike.vx=2.8;b ikeFix();cam.x=0;cam.y=0;cam.z=1;state='play';show('hud','combo','touch','pause');hide('home','over','pausePanel','garagePanel','themePanel');$('hint').classList.add('hidden');last=performance.now();requestAnimationFrame(frame)}
-function b ikeFix(){}
+function reset(){run=0;runGems=0;combo=1;comboTime=0;airAngle=0;flipCount=0;airTrick=false;boost=0;shake=0;particles=[];texts=[];missionProgress={flips:0,gems:0,distance:0,perfect:0};revived=false;seed=1923+Math.floor(Math.random()*99999);initTrack();bike.x=140;bike.y=pointY(140)-28;bike.vx=2.8;cam.x=0;cam.y=0;cam.z=1;state='play';show('hud','combo','touch','pause');hide('home','over','pausePanel','garagePanel','themePanel');$('hint').classList.add('hidden');last=performance.now();requestAnimationFrame(frame)}
+
 function show(...ids){ids.forEach(id=>$(id).classList.remove('hidden'))}function hide(...ids){ids.forEach(id=>$(id).classList.add('hidden'))}
 function surface(x){let best=null;for(const s of segments){if(x>=Math.min(s.x1,s.x2)-2&&x<=Math.max(s.x1,s.x2)+2){let t=(x-s.x1)/(s.x2-s.x1||1);if(t>=0&&t<=1){let y=s.y1+(s.y2-s.y1)*t;if(!best||y<best.y)best={y,angle:Math.atan2(s.y2-s.y1,s.x2-s.x1),seg:s}}}}return best}
-function update(dt){let bikeType=bikes[save.bike],gas=keys.gas;let grounded=bike.ground;let accel=gas?.105:.015;bike.vx+=(accel-bike.vx*.008)*dt;bike.vx=Math.max(2.2,Math.min(11.5*bikeType[2],bike.vx));if(boost>0){boost-=dt/60;bike.vx=Math.min(14,bike.vx+0.12*dt)}
+function update(dt){let bikeType=bikes[save.bike],gas=keys.gas;let grounded=bike.ground;let accel=gas ? .105 : .015;bike.vx+=(accel-bike.vx*.008)*dt;bike.vx=Math.max(2.2,Math.min(11.5*bikeType[2],bike.vx));if(boost>0){boost-=dt/60;bike.vx=Math.min(14,bike.vx+0.12*dt)}
  bike.x+=bike.vx*dt;run=Math.max(run,(bike.x-140)/10);missionProgress.distance=run;
  let grav=.34;bike.vy+=grav*dt;bike.y+=bike.vy*dt;
  if(!bike.ground){if(gas)bike.av-=.0065*dt;else bike.av*=Math.pow(.985,dt);if(keys.left)bike.av-=.009*dt;if(keys.right)bike.av+=.009*dt;bike.a+=bike.av*dt;airAngle+=bike.av*dt;let nowFlips=Math.floor(Math.abs(airAngle)/(Math.PI*2));if(nowFlips>flipCount){flipCount=nowFlips;airTrick=true;comboTime=2;missionProgress.flips++;let pts=[50,150,300,450][Math.min(3,flipCount-1)]*combo;run+=pts;floatText(bike.x,bike.y-40,'+'+pts+' FLIP!',theme().gem);tone(620+flipCount*100,.12,'triangle')}}
