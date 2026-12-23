@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="MOTO — a minimalist motorcycle arcade game.">
+  <title>MOTO</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f4f4f1'/%3E%3Cpath d='M18 60h14l9-23h17l10 23h14M35 60a9 9 0 1 0 18 0m-18 0h18m12 0a9 9 0 1 0 18 0' fill='none' stroke='%23101114' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="MOTO home">MOTO<span>.</span></a>
+      <div class="top-stats"><span class="stat-label">BEST</span><strong id="best">0000</strong></div>
+      <button class="sound-button" id="soundButton" aria-label="Toggle sound">♫</button>
+    </header>
+
+    <section class="game-shell" aria-label="MOTO game">
+      <canvas id="game" aria-label="Motorcycle game canvas"></canvas>
+      <div class="hud">
+        <div class="score-wrap"><span>DISTANCE</span><strong id="score">0000</strong></div>
+        <div class="airtime" id="airtime">AIRTIME <b>0.0</b></div>
+      </div>
+
+      <section class="overlay" id="startScreen">
+        <div class="eyebrow"><i></i> ARCADE MOTORSPORT</div>
+        <h1>RIDE<br><span>YOUR LINE.</span></h1>
+        <p>Keep your balance. Find your rhythm.<br>Make every landing count.</p>
+        <button class="primary-button" id="startButton">START RIDE <span>↗</span></button>
+        <div class="hint">HOLD LEFT / RIGHT TO CONTROL YOUR BIKE</div>
+      </section>
+
+      <section class="overlay hidden" id="gameOverScreen">
+        <div class="eyebrow"><i></i> RIDE COMPLETE</div>
+        <h2>WIPEOUT<span>.</span></h2>
+        <div class="result"><span>YOUR DISTANCE</span><strong id="finalScore">0000</strong></div>
+        <div class="result best-result"><span>PERSONAL BEST</span><strong id="finalBest">0000</strong></div>
+        <button class="primary-button" id="retryButton">RIDE AGAIN <span>↻</span></button>
+        <button class="text-button" id="homeButton">BACK TO MENU</button>
+      </section>
+      <div class="countdown hidden" id="countdown">3</div>
+    </section>
+
+    <footer class="controls">
+      <button class="control-button" id="leftControl" aria-label="Rotate counterclockwise"><span>↶</span><small>LEAN BACK</small></button>
+      <div class="control-center"><span class="control-dot"></span><small>TOUCH & HOLD</small></div>
+      <button class="control-button" id="rightControl" aria-label="Rotate clockwise"><span>↷</span><small>LEAN FORWARD</small></button>
+    </footer>
+    <div class="footer-note">MOTO <span>—</span> BUILT FOR THE RIDE</div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
