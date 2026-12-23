@@ -57,15 +57,15 @@ function reset(){crashTimer=0;crashAt=0;crashElapsed=0;debris=[];timeScale=1;$('
 function show(...ids){ids.forEach(id=>$(id).classList.remove('hidden'))}function hide(...ids){ids.forEach(id=>$(id).classList.add('hidden'))}
 function surface(x){let best=null;for(const s of segments){if(x>=Math.min(s.x1,s.x2)-2&&x<=Math.max(s.x1,s.x2)+2){let t=(x-s.x1)/(s.x2-s.x1||1);if(t>=0&&t<=1){let y=s.y1+(s.y2-s.y1)*t;if(!best||y<best.y)best={y,angle:Math.atan2(s.y2-s.y1,s.x2-s.x1),seg:s}}}}return best}
 function update(dt){
- const bikeType=bikes[save.bike],gas=keys.gas,scale=dt*60,wasGround=bike.ground;
- bike.vx+=( (gas ? .105 : .015)-bike.vx*.008)*scale;bike.vx=Math.max(2.2,Math.min(11.5*bikeType[2],bike.vx));
+ const bikeType=bikes[save.bike]||bikes[0],gas=keys.gas,scale=dt*60,wasGround=bike.ground;
+ bike.vx+=( (gas ? .105 : .015)/Math.max(.7,bikeType[5]||1)-bike.vx*.008)*scale;bike.vx=Math.max(2.2,Math.min(11.5*bikeType[2],bike.vx));
  if(boost>0)bike.vx=Math.min(14,bike.vx+.12*scale);bike.x+=bike.vx*scale;run=Math.max(run,(bike.x-140)/10);missionProgress.distance=run;
  bike.vy+=GRAVITY*scale;bike.y+=bike.vy*scale;
  if(!wasGround){if(gas)bike.av=Math.max(-FLIP_SPEED,bike.av-.0065*scale);else bike.av*=Math.pow(.72,scale);bike.a+=bike.av*scale;airAngle+=bike.av*scale;
  const nf=Math.floor(Math.abs(airAngle)/(Math.PI*2));if(nf>flipCount){flipCount=nf;airTrick=true;comboTime=2;missionProgress.flips++;const pts=[50,150,300,450][Math.min(3,nf-1)]*combo;run+=pts;floatText(bike.x,bike.y-40,'+'+pts+' FLIP!',theme().gem);tone(620+nf*100,.12,'triangle')}}
- const defs=[{x:-21,y:13},{x:21,y:13}],contacts=[];
+ const axle=(bikeType[4]||42)/2,defs=[{x:-axle,y:13},{x:axle,y:13}],contacts=[];
  for(let i=0;i<2;i++){const w=bike.wheels[i],d=defs[i],ca=Math.cos(bike.a),sa=Math.sin(bike.a),wx=bike.x+d.x*ca-d.y*sa,wy=bike.y+d.x*sa+d.y*ca,hit=surface(wx),radius=bikeType[0]==='MONSTER TRUCK'?17:11;
- if(hit){const pen=wy+radius-hit.y;if(pen>0&&pen<55){const force=Math.max(0,Math.min(34,pen*SUSPENSION_STIFFNESS-w.sv*DAMPING));w.sv+=(force-w.spring*.18)*scale;w.spring=Math.max(0,Math.min(18,w.spring+w.sv*scale));bike.vy-=force*.055*scale;bike.y-=Math.min(2.8,pen*.35)*scale;contacts.push({hit,wx,wy,radius})}else{w.spring*=.75;w.sv*=.7}}else{w.spring*=.8;w.sv*=.8}}
+ if(hit){const pen=wy+radius-hit.y;if(pen>0&&pen<55){const force=Math.max(0,Math.min(34,pen*SUSPENSION_STIFFNESS*(bikeType[6]||1)-w.sv*DAMPING));w.sv+=(force-w.spring*.18)*scale;w.spring=Math.max(0,Math.min(18,w.spring+w.sv*scale));bike.vy-=force*.055*scale;bike.y-=Math.min(2.8,pen*.35)*scale;contacts.push({hit,wx,wy,radius})}else{w.spring*=.75;w.sv*=.7}}else{w.spring*=.8;w.sv*=.8}}
  let crash=false;
  if(contacts.length){const groundInfo=contacts.reduce((a,b)=>a.hit.y<b.hit.y?a:b).hit,ga=groundInfo.angle,align=Math.abs(norm(bike.a-ga));
  const hx=bike.x+Math.cos(bike.a)*4+Math.sin(bike.a)*23,hy=bike.y+Math.sin(bike.a)*4-Math.cos(bike.a)*23,hs=surface(hx);
