@@ -59,11 +59,10 @@ function update(dt){let bikeType=bikes[save.bike],gas=keys.gas;let grounded=bike
  bike.x+=bike.vx*dt;run=Math.max(run,(bike.x-140)/10);missionProgress.distance=run;
  let grav=.34;bike.vy+=grav*dt;bike.y+=bike.vy*dt;
  if(!bike.ground){if(gas)bike.av-=.0065*dt;else bike.av*=Math.pow(.985,dt);if(keys.left)bike.av-=.009*dt;if(keys.right)bike.av+=.009*dt;bike.a+=bike.av*dt;airAngle+=bike.av*dt;let nowFlips=Math.floor(Math.abs(airAngle)/(Math.PI*2));if(nowFlips>flipCount){flipCount=nowFlips;airTrick=true;comboTime=2;missionProgress.flips++;let pts=[50,150,300,450][Math.min(3,flipCount-1)]*combo;run+=pts;floatText(bike.x,bike.y-40,'+'+pts+' FLIP!',theme().gem);tone(620+flipCount*100,.12,'triangle')}}
- const rear={x:bike.x-20,y:bike.y+13},front={x:bike.x+20,y:bike.y+13};let sr=surface(rear.x),sf=surface(front.x);let contacts=[];if(sr&&rear.y+13>=sr.y)contacts.push(sr);if(sf&&front.y+13>=sf.y)contacts.push(sf);
- let crash=false;if(contacts.length){let s=contacts.reduce((a,b)=>a.y<b.y?a:b),groundAngle=s.angle;let headX=bike.x+Math.cos(bike.a)*-1,headY=bike.y-22; if(headY+9>s.y-2&&Math.abs(norm(bike.a-groundAngle))>0.72)crash=true;
- if(!bike.ground&&bike.vy>0){let align=Math.abs(norm(bike.a-groundAngle));if(align<.26&&contacts.length===2){run+=25*combo;floatText(bike.x,bike.y-50,'PERFECT +25',theme().gem);combo=Math.min(10,combo+1);missionProgress.perfect++;tone(840,.16,'sine');shock(bike.x,s.y)}else if(align>.85)crash=true;else{shake=2;tone(190,.08)}if(airTrick&&flipCount){combo=Math.min(10,combo+1);comboTime=2}}
- bike.ground=true;bike.y=Math.min(sr?sr.y-26:1e6,sf?sf.y-26:1e6);bike.vy=0;bike.a+=(groundAngle-bike.a)*.28*dt;bike.av*=.5;airAngle=0;flipCount=0;airTrick=false;
- }else bike.ground=false;
+ const rear={x:bike.x-20,y:bike.y+13},front={x:bike.x+20,y:bike.y+13};let sr=surface(rear.x),sf=surface(front.x),contacts=[];if(sr&&rear.y+13>=sr.y)contacts.push(sr);if(sf&&front.y+13>=sf.y)contacts.push(sf);
+ let crash=false;if(contacts.length){let wasGround=bike.ground,groundInfo=contacts.reduce((a,b)=>a.y<b.y?a:b),groundAngle=groundInfo.angle;let headY=bike.y-22;if(headY+9>groundInfo.y-2&&Math.abs(norm(bike.a-groundAngle))>0.72)crash=true;
+ if(!wasGround&&bike.vy>0){let align=Math.abs(norm(bike.a-groundAngle));if(align<.26&&contacts.length===2){run+=25*combo;floatText(bike.x,bike.y-50,'PERFECT +25',theme().gem);combo=Math.min(10,combo+1);missionProgress.perfect++;tone(840,.16,'sine');shock(bike.x,groundInfo.y)}else if(align>.85)crash=true;else{shake=2;tone(190,.08)}if(airTrick&&flipCount){combo=Math.min(10,combo+1);comboTime=2}airAngle=0;flipCount=0;airTrick=false}
+ bike.ground=true;bike.y=Math.min(sr?sr.y-26:1e6,sf?sf.y-26:1e6);bike.vy=0;bike.a+=(groundAngle-bike.a)*.28*dt;bike.av*=.5;
  }else bike.ground=false;
  for(const g of gems){if(!g.taken&&Math.hypot(g.x-bike.x,g.y-bike.y)<35){g.taken=true;runGems++;save.gems++;missionProgress.gems++;tone(950,.07,'triangle');floatText(g.x,g.y,'+1 ◆',theme().gem)}}
  for(const h of hazards){if(!h.passed&&bike.x>h.x-20){h.passed=true;if(bike.y<h.y-35){run+=30;floatText(bike.x,bike.y-40,'CLOSE CALL +30',theme().danger)}else crash=true}}
