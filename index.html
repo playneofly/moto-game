@@ -181,7 +181,7 @@ function update(dt){worldTime+=dt;if(state==='PLAYING'){let steps=SUB_STEPS;for(
  for(const h of hazards){let hit=false;if(h.type==='SPIKE'){hit=Math.abs(bike.x-h.x)<22&&Math.abs(bike.y-h.y)<45}else{let a=worldTime*8+h.phase;let hx=h.x+Math.cos(a)*0,hy=h.y+Math.sin(a)*0;hit=Math.hypot(bike.x-hx,bike.y-hy)<(h.r||23)+16}if(hit){crash();break}}
  if(bike.y>camera.y+H/camera.zoom+650)crash();
  if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=1}
- const ground=groundAt(bike.x),groundY=ground.y,alt=Math.max(0,groundY-bike.y),targetX=bike.x+bike.vx*.32;camera.x+=(targetX-camera.x)*(1-Math.exp(-8*dt));let targetY=bike.y*.65+groundY*.35-60;camera.y+=(targetY-camera.y)*(1-Math.exp(-6.5*dt));let targetZoom=clamp(.62-alt*.00045,.36,.62);camera.zoom+=(targetZoom-camera.zoom)*(1-Math.exp(-3.5*dt));extendTrack();audio.engine();updateUI()
+ const ground=groundAt(bike.x),groundY=ground.y,alt=Math.max(0,groundY-bike.y),targetX=bike.x+bike.vx*.32;camera.x+=(targetX-camera.x)*(1-Math.exp(-8*dt));let targetY=bike.y*.65+groundY*.35-60;camera.y+=(targetY-camera.y)*(1-Math.exp(-6.5*dt));let targetZoom=clamp(.62-alt*.00045,.36,.62);camera.zoom+=(targetZoom-camera.zoom)*(1-Math.exp(-3.5*dt));extendTrack();audio.engine();audio.music();updateUI()
  }else if(state==='CRASHED'){let age=performance.now()-crashTimestamp;if(age>=1100){resetRun();return}}
  particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=GRAVITY*.35*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);
  debris.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=GRAVITY*dt;p.rot+=p.vr*dt;p.life-=dt});debris=debris.filter(p=>p.life>0);
