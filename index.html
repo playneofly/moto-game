@@ -150,6 +150,7 @@ function updateUI(){$('gemsTop').textContent=save.gems;$('homeGems').textContent
 function startRun(){if(state!=='READY')return;audio.resume();$('home').classList.add('hidden');setState('PLAYING');pressing=true}
 function addFloat(x,y,text,color){floaters.push({x,y,text,color,life:1.2})}
 function crash(){if(state!=='PLAYING')return;state='CRASHED';crashTimestamp=performance.now();timeScale=.28;camera.shake=18;pressing=false;audio.crash();debris=[];for(let i=0;i<40;i++){let a=random()*TAU,v=100+random()*520;debris.push({x:bike.x+(random()-.5)*45,y:bike.y+(random()-.5)*45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,rot:random()*TAU,vr:(random()-.5)*15,life:1,size:3+random()*9,color:i%3===0?theme().bikePrimary:theme().trackGlow})}for(let i=0;i<25;i++)particles.push({x:bike.x,y:bike.y,vx:(random()-.5)*700,vy:(random()-.5)*700,life:.7,size:2+random()*4,color:'#fff'});save.best=Math.max(save.best,Math.floor(score));save.last=Math.floor(score);save.gems+=runGems;persist();updateUI()}
+function pointInTriangle(p,a,b,c){const cross=(p1,p2,p3)=>(p1.x-p3.x)*(p2.y-p3.y)-(p2.x-p3.x)*(p1.y-p3.y);const d1=cross(p,a,b),d2=cross(p,b,c),d3=cross(p,c,a),neg=d1<0||d2<0||d3<0,pos=d1>0||d2>0||d3>0;return !(neg&&pos)}
 function substep(dt){const v=vehicle(),oldGround=bike.grounded;bike.rearGrounded=false;bike.frontGrounded=false;bike.timeSinceLastGround+=dt;
  bike.vy+=GRAVITY*dt;bike.x+=bike.vx*dt;bike.y+=bike.vy*dt;bike.angle+=bike.angularVelocity*dt;
  let contacts=[];
@@ -183,10 +184,12 @@ function substep(dt){const v=vehicle(),oldGround=bike.grounded;bike.rearGrounded
  for(const w of bike.wheels)w.spin+=bike.vx*dt/v.wheelRadius;
  bike.vx=clamp(bike.vx,-100,1400);bike.angularVelocity=clamp(bike.angularVelocity,-7,7);
  const head=headWorld();for(const s of segments){if(Math.max(s.a.x,s.b.x)<head.x-15||Math.min(s.a.x,s.b.x)>head.x+15)continue;let q=closestPoint(head,s);if(q.dist<12){crash();return}}
+ const probes=[head,{x:bike.x,y:bike.y},wheelWorld(0),wheelWorld(1)];
+ for(const h of hazards){let hit=false;if(h.type==='SPIKE'){const tri=[{x:h.x-17,y:h.y+14},{x:h.x,y:h.y-25},{x:h.x+17,y:h.y+14}];for(const p of probes){if(pointInTriangle(p,tri[0],tri[1],tri[2])||Math.hypot(p.x-h.x,p.y-(h.y-3))<12){hit=true;break}}}else{for(const p of probes){if(Math.hypot(p.x-h.x,p.y-h.y)<(h.r||23)+10){hit=true;break}}}if(hit){crash();return}}
 }
 function update(dt){worldTime+=dt;if(state==='PLAYING'){let steps=SUB_STEPS;for(let i=0;i<steps&&state==='PLAYING';i++)substep(dt/steps);if(state!=='PLAYING')return;score=Math.max(score,(bike.x-80)/10);runDistance=bike.x-80;recordTrails();
  for(const g of gems)if(!g.taken&&Math.hypot(g.x-bike.x,g.y-bike.y)<30){g.taken=true;runGems++;audio.gem();particles.push({x:g.x,y:g.y,vx:0,vy:-70,life:.5,size:7,color:theme().gemColor})}
- for(const h of hazards){let hit=false;if(h.type==='SPIKE'){hit=Math.abs(bike.x-h.x)<22&&Math.abs(bike.y-h.y)<45}else{let a=worldTime*8+h.phase;let hx=h.x+Math.cos(a)*0,hy=h.y+Math.sin(a)*0;hit=Math.hypot(bike.x-hx,bike.y-hy)<(h.r||23)+16}if(hit){crash();break}}
+ 
  if(bike.y>camera.y+H/camera.zoom+650)crash();
  if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=1}
  const ground=groundAt(bike.x),groundY=ground.y,alt=Math.max(0,groundY-bike.y),targetX=bike.x+bike.vx*.32;camera.x+=(targetX-camera.x)*(1-Math.exp(-8*dt));let targetY=bike.y*.65+groundY*.35-60;camera.y+=(targetY-camera.y)*(1-Math.exp(-6.5*dt));let targetZoom=clamp(.62-alt*.00045,.36,.62);camera.zoom+=(targetZoom-camera.zoom)*(1-Math.exp(-3.5*dt));extendTrack();audio.engine();audio.music();updateUI()
