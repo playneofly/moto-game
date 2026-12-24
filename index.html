@@ -150,11 +150,19 @@ function updateUI(){$('gemsTop').textContent=save.gems;$('homeGems').textContent
 function startRun(){if(state!=='READY')return;audio.resume();$('home').classList.add('hidden');setState('PLAYING');pressing=true}
 function addFloat(x,y,text,color){floaters.push({x,y,text,color,life:1.2})}
 function crash(){if(state!=='PLAYING')return;state='CRASHED';crashTimestamp=performance.now();timeScale=.28;camera.shake=18;pressing=false;audio.crash();debris=[];for(let i=0;i<40;i++){let a=random()*TAU,v=100+random()*520;debris.push({x:bike.x+(random()-.5)*45,y:bike.y+(random()-.5)*45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,rot:random()*TAU,vr:(random()-.5)*15,life:1,size:3+random()*9,color:i%3===0?theme().bikePrimary:theme().trackGlow})}for(let i=0;i<25;i++)particles.push({x:bike.x,y:bike.y,vx:(random()-.5)*700,vy:(random()-.5)*700,life:.7,size:2+random()*4,color:'#fff'});save.best=Math.max(save.best,Math.floor(score));save.last=Math.floor(score);save.gems+=runGems;persist();updateUI()}
-function substep(dt){const v=vehicle(),oldGround=bike.grounded,oldVy=bike.vy;bike.rearGrounded=false;bike.frontGrounded=false;bike.timeSinceLastGround+=dt;
+function substep(dt){const v=vehicle(),oldGround=bike.grounded;bike.rearGrounded=false;bike.frontGrounded=false;bike.timeSinceLastGround+=dt;
  bike.vy+=GRAVITY*dt;bike.x+=bike.vx*dt;bike.y+=bike.vy*dt;bike.angle+=bike.angularVelocity*dt;
  let contacts=[];
+ const inertia=Math.max(900,v.wheelBase*v.wheelBase*.22+1500);
  for(let i=0;i<2;i++){let p=wheelWorld(i),best=null;for(const s of segments){if(Math.max(s.a.x,s.b.x)<bike.x-150||Math.min(s.a.x,s.b.x)>bike.x+150)continue;let q=closestPoint(p,s);if(!best||q.dist<best.dist)best=q}
-  if(best&&best.dist<v.wheelRadius){let n={x:best.nx,y:best.ny};if((p.x-best.x)*n.x+(p.y-best.y)*n.y<0){n.x=-n.x;n.y=-n.y}let pen=v.wheelRadius-best.dist;bike.x+=n.x*pen*.52;bike.y+=n.y*pen*.52;let vn=bike.vx*n.x+bike.vy*n.y;if(vn<0){bike.vx-=n.x*vn;bike.vy-=n.y*vn}bike.wheels[i].compression=clamp(pen*1.8,0,10);contacts.push(best);if(i===0)bike.rearGrounded=true;else bike.frontGrounded=true;
+  if(best&&best.dist<v.wheelRadius){let n={x:best.nx,y:best.ny};if((p.x-best.x)*n.x+(p.y-best.y)*n.y<0){n.x=-n.x;n.y=-n.y}
+   const penetration=v.wheelRadius-best.dist,rx=p.x-bike.x,ry=p.y-bike.y;
+   bike.x+=n.x*penetration*.68;bike.y+=n.y*penetration*.68;
+   const contactVx=bike.vx-bike.angularVelocity*ry,contactVy=bike.vy+bike.angularVelocity*rx;
+   const normalSpeed=contactVx*n.x+contactVy*n.y;
+   if(normalSpeed<0){const rn=rx*n.y-ry*n.x,impulse=-(1.035*normalSpeed)/(1+rn*rn/inertia);bike.vx+=n.x*impulse;bike.vy+=n.y*impulse;bike.angularVelocity+=rn*impulse/inertia;
+    const tx=-n.y,ty=n.x,tangentSpeed=(bike.vx-bike.angularVelocity*ry)*tx+(bike.vy+bike.angularVelocity*rx)*ty,rt=rx*ty-ry*tx,friction=clamp(-tangentSpeed/(1+rt*rt/inertia),-Math.abs(impulse)*.24,Math.abs(impulse)*.24);bike.vx+=tx*friction;bike.vy+=ty*friction;bike.angularVelocity+=rt*friction/inertia}
+   bike.wheels[i].compression=clamp(penetration*2.1,0,12);contacts.push(best);if(i===0)bike.rearGrounded=true;else bike.frontGrounded=true;
    if(best.segment.type==='BOOST'){let tx=Math.cos(best.angle),ty=Math.sin(best.angle);bike.vx+=tx*150*dt;bike.vy+=ty*150*dt}
    if(best.segment.isLoop&&Math.hypot(bike.vx,bike.vy)>500){let ac=Math.hypot(bike.vx,bike.vy)**2/(best.segment.loopRadius||180);bike.vx+=-n.x*ac*1.15*dt;bike.vy+=-n.y*ac*1.15*dt}
   }else bike.wheels[i].compression*=Math.exp(-18*dt);
@@ -163,7 +171,7 @@ function substep(dt){const v=vehicle(),oldGround=bike.grounded,oldVy=bike.vy;bik
  if(bike.grounded){let contact=contacts[0]||groundAt(bike.x),slope=contact.angle||0;groundAngle=slope;
   if(pressing){let tx=Math.cos(slope),ty=Math.sin(slope),speed=bike.vx*tx+bike.vy*ty,accel=900;if(speed<v.maxSpeed){bike.vx+=tx*accel*dt;bike.vy+=ty*accel*dt}bike.angularVelocity-=1.8*dt;let rel=angleDiff(slope,bike.angle);if(rel<-.38)bike.angle=slope-.38}
   else bike.vx*=Math.pow(.996,dt*60);
-  if(bike.rearGrounded&&bike.frontGrounded)bike.angle+=angleDiff(bike.angle,slope)*.22;
+  if(bike.rearGrounded&&bike.frontGrounded){bike.angle+=angleDiff(bike.angle,slope)*.16;bike.angularVelocity*=Math.exp(-5*dt)}
   if(!oldGround){let landingError=Math.abs(angleDiff(slope,bike.angle));if(landingError>1.25){crash();return}if(bike.completedFlips>0){let flips=bike.completedFlips,base=flips===1?50:flips===2?150:flips*120;combo=Math.min(combo+flips,10);comboTimer=3;score+=base*combo;addFloat(bike.x,bike.y-65,(flips===1?'FLIP':'x'+flips+' FLIPS')+'  +'+base*combo,theme().gemColor);if(landingError<=.24){bike.vx=clamp(bike.vx*1.18,0,1250);score+=25*combo;addFloat(bike.x,bike.y-105,'PERFECT! +'+25*combo,'#fff');particles.push({x:bike.x,y:bike.y+20,vx:0,vy:-80,life:.8,size:22,color:theme().trackGlow});audio.perfect()}else audio.land()}else audio.land();bike.completedFlips=0;bike.airRotation=0}
   bike.angularVelocity=clamp(bike.angularVelocity,-2.5,2.5);
  }else{
@@ -173,7 +181,7 @@ function substep(dt){const v=vehicle(),oldGround=bike.grounded,oldVy=bike.vy;bik
   while(Math.abs(bike.airRotation)>=(bike.completedFlips+1)*TAU-.55){bike.completedFlips++;particles.push({x:bike.x,y:bike.y,vx:0,vy:0,life:.35,size:18,color:theme().bikeAccent});audio.flip(combo)}
  }
  for(const w of bike.wheels)w.spin+=bike.vx*dt/v.wheelRadius;
- bike.vx=clamp(bike.vx,-100,1400);
+ bike.vx=clamp(bike.vx,-100,1400);bike.angularVelocity=clamp(bike.angularVelocity,-7,7);
  const head=headWorld();for(const s of segments){if(Math.max(s.a.x,s.b.x)<head.x-15||Math.min(s.a.x,s.b.x)>head.x+15)continue;let q=closestPoint(head,s);if(q.dist<12){crash();return}}
 }
 function update(dt){worldTime+=dt;if(state==='PLAYING'){let steps=SUB_STEPS;for(let i=0;i<steps&&state==='PLAYING';i++)substep(dt/steps);if(state!=='PLAYING')return;score=Math.max(score,(bike.x-80)/10);runDistance=bike.x-80;recordTrails();
